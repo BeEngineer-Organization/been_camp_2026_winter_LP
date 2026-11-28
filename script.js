@@ -10,8 +10,17 @@
  * 切り替わる要素は index.html の data-waitlist-html 属性（文言の差し替え）と
  * data-waitlist-only 属性（キャンセル待ちのときだけ表示）で指定しています。
  * 説明会の申し込みボタンには影響しません（説明会は BRIEFING_DATE で自動切り替え）。
+ * 受付終了（isApplyClosed）が true のときは、キャンセル待ちより受付終了を優先します。
  */
 const isWaitlistMode = false;
+
+/**
+ * ★ 合宿の申込受付終了 ★
+ * true にすると、合宿の申し込みボタンを押せなくし、受付が終わったことが分かる表示にします。
+ * 切り替わる文言は index.html の data-closed-html 属性です。
+ * 説明会の申し込みボタンには影響しません。
+ */
+const isApplyClosed = true;
 
 // キャンセル待ちフォームのURL（キャンセル待ちモードのとき、合宿の申し込みボタンの移動先になります）。
 // 空のままの場合はページ遷移せず、「準備中」の案内を表示します。
@@ -56,6 +65,7 @@ const THEME_INITS = {
 
 document.addEventListener("DOMContentLoaded", () => {
     initWaitlistMode(); // 申し込みボタンの設定より先に、文言を切り替える
+    initApplyClosed(); // 受付終了はキャンセル待ちより優先する
     initApplyLinks();
     initBriefingSwitch();
     initMenu();
@@ -106,10 +116,12 @@ function initApplyLinks() {
         });
     };
 
-    if (isWaitlistMode) {
-        setup("[data-apply-link]", WAITLIST_FORM_URL, "キャンセル待ちフォームは準備中です。公開までお待ちください。");
-    } else {
-        setup("[data-apply-link]", APPLY_FORM_URL, "合宿のお申し込みは準備中です。公開までお待ちください。");
+    if (!isApplyClosed) {
+        if (isWaitlistMode) {
+            setup("[data-apply-link]", WAITLIST_FORM_URL, "キャンセル待ちフォームは準備中です。公開までお待ちください。");
+        } else {
+            setup("[data-apply-link]", APPLY_FORM_URL, "合宿のお申し込みは準備中です。公開までお待ちください。");
+        }
     }
     setup("[data-briefing-link]", BRIEFING_FORM_URL, "説明会のお申し込みは準備中です。公開までお待ちください。");
 }
@@ -125,6 +137,25 @@ function initWaitlistMode() {
     });
     document.querySelectorAll("[data-waitlist-only]").forEach((el) => {
         el.hidden = false;
+    });
+}
+
+/* ---------- 申込受付終了 ----------
+   isApplyClosed が true のとき、data-closed-html を持つ要素の中身をその値に差し替え、
+   合宿の申し込みボタンからは申し込みページへ移動できないようにする */
+function initApplyClosed() {
+    if (!isApplyClosed) return;
+    document.documentElement.classList.add("is-apply-closed");
+    document.querySelectorAll("[data-closed-html]").forEach((el) => {
+        el.innerHTML = el.dataset.closedHtml;
+    });
+    document.querySelectorAll("[data-apply-link]").forEach((el) => {
+        el.removeAttribute("href");
+        el.removeAttribute("target");
+        el.removeAttribute("rel");
+        el.setAttribute("role", "group");
+        el.setAttribute("aria-disabled", "true");
+        el.tabIndex = -1;
     });
 }
 
