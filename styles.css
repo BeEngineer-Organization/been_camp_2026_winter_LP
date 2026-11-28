@@ -424,6 +424,22 @@ mark {
     word-break: auto-phrase;
 }
 
+/* ---------- 申込受付終了（script.js の isApplyClosed = true で html に .is-apply-closed） ---------- */
+.is-apply-closed [data-apply-link] {
+    background: #e7eef3;
+    color: #5d7286;
+    border-color: #8aa0b3;
+    box-shadow: var(--sx) var(--sy) 0 #8aa0b3;
+    cursor: default;
+    pointer-events: none;
+}
+
+@media (min-width: 1024px) {
+    .is-apply-closed .apply-button--header {
+        box-shadow: none;
+    }
+}
+
 /* 受付終了後の案内文（ボタンがあった場所に、ボタンと同じくらいの存在感で） */
 .briefing-closed {
     font-size: max(13px, calc(17 * var(--s)));
